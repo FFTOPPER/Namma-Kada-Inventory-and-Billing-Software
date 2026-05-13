@@ -1,8 +1,142 @@
-# Namma Kada Billing
+# Namma Kada Billing (நம்ம கடை பில்லிங்)
 
-> Namma Kada Billing – Offline-First Retail Billing and Inventory Management Software
+Namma Kada Billing is a modern, offline-first billing and inventory management application designed for small retail businesses such as grocery stores, medical shops, hardware stores, bakeries, textile shops, and other local businesses.
 
-Developed a production-ready billing and inventory management application using HTML, CSS, and JavaScript. Implemented shop login, product and customer management, invoice generation, automatic stock updates, revenue analytics, backup and restore, and print support. Designed as a fully deployable single-page application with persistent browser-based storage.
+The application is built entirely using HTML, CSS, and JavaScript and runs directly in the browser without requiring a backend server or database. All business data is stored locally on the shop owner's device, making the software simple to deploy, easy to use, and highly portable.
+
+---
+
+## Overview
+
+Namma Kada Billing provides a complete solution for managing day-to-day retail operations, including:
+
+- Secure shop login
+- Product and inventory management
+- Customer management
+- Invoice generation
+- Automatic stock updates
+- Revenue analytics
+- Backup and restore
+- Print support
+
+The application is designed to be lightweight, responsive, and production-ready, while maintaining an attractive and professional user interface.
+
+---
+
+## Features
+
+### Shop Account Login
+
+- First-time shop registration with shop name and password
+- Password-protected access
+- Dynamic branding using the shop's name
+- Private local data storage for each shop
+
+### Product Management
+
+- Add products with:
+  - Product name
+  - Selling price
+  - Stock quantity
+  - Category
+- View and manage product inventory
+- Automatic stock deduction after billing
+
+### Customer Management
+
+- Add customer details
+- Store customer names and phone numbers
+- Select customers while generating invoices
+
+### Billing and Invoice Generation
+
+- Create invoices with multiple products
+- Support walk-in customers
+- Automatic total calculation
+- Save invoices permanently
+
+### Dashboard and Analytics
+
+- Total products
+- Total customers
+- Total invoices
+- Total revenue
+- Monthly revenue chart based on actual invoice data
+
+### Data Backup and Restore
+
+- Export all business data as a JSON file
+- Import previously saved backups
+
+### Printing
+
+- Print invoices and reports using the browser print function
+
+### User Interface
+
+- Glassmorphism design
+- Animated particle background
+- Responsive layout for desktop and tablet
+- Professional and intuitive interface
+
+---
+
+## Screenshots
+
+### Shop Account Login
+
+![Shop Account](screenshots/Shop_Account.png)
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Product Management
+
+![Products](screenshots/products.png)
+
+### Customer Management
+
+![Customers](screenshots/Customers.png)
+
+### Invoice Generation
+
+![Invoice](screenshots/Invoice.png)
+
+### Revenue Dashboard
+
+![Revenue Dashboard](screenshots/Revenue_Dashboard.png)
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|----------|----------|
+| HTML5 | Application structure |
+| CSS3 | Styling and animations |
+| JavaScript (ES6) | Business logic |
+| localStorage | Persistent browser storage |
+| Canvas API | Charts and animated background |
+
+---
+
+## Project Structure
+
+```text
+namma-kada-billing/
+│
+├── index.html
+├── README.md
+│
+└── screenshots/
+    ├── Shop_Account.png
+    ├── dashboard.png
+    ├── products.png
+    ├── Customers.png
+    ├── Invoice.png
+    └── Revenue_Dashboard.png
+```
 
 ## Installation
 
@@ -114,18 +248,10 @@ This project is licensed under the MIT License.
 
 B. Adheje
 
-- GitHub: https://github.com/ADHEJE
-- LinkedIn: https://www.linkedin.com/in/your-linkedin-profile/
-- Email: your.email@example.com
-
-Namma Kada Billing is designed to provide small businesses with a reliable, elegant, and easy-to-use billing solution that works entirely within the browser.
-
-👤 Author
-
-B. Adheje
-
-GitHub: https://github.com/ADHEJE
-LinkedIn: https://www.linkedin.com/in/your-linkedin-profile/
-Email: your.email@example.com
+- GitHub: https://github.com/FFTOPPER
+- 
+- LinkedIn: https://www.linkedin.com/in/b-adheje/
+- 
+- Email: adhejebalaejie779@gmail,com
 
 Namma Kada Billing is designed to provide small businesses with a reliable, elegant, and easy-to-use billing solution that works entirely within the browser.
