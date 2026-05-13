@@ -87,25 +87,31 @@ The application is designed to be lightweight, responsive, and production-ready,
 
 ![Shop Account](screenshots/Shop_Account.png)
 
+
 ### Dashboard
 
 ![Dashboard](screenshots/dashboard.png)
+
 
 ### Product Management
 
 ![Products](screenshots/products.png)
 
+
 ### Customer Management
 
 ![Customers](screenshots/Customers.png)
+
 
 ### Invoice Generation
 
 ![Invoice](screenshots/Invoice.png)
 
+
 ### Revenue Dashboard
 
 ![Revenue Dashboard](screenshots/Revenue_Dashboard.png)
+
 
 ---
 
@@ -252,6 +258,6 @@ B. Adheje
 - 
 - LinkedIn: https://www.linkedin.com/in/b-adheje/
 - 
-- Email: adhejebalaejie779@gmail,com
+- Email: adhejebalaejie779@gmail.com
 
 Namma Kada Billing is designed to provide small businesses with a reliable, elegant, and easy-to-use billing solution that works entirely within the browser.
