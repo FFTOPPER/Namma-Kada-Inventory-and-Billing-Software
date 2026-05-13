@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Namma Kada Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08111f; --bg2:#10233d; --card:rgba(255,255,255,.07); --border:rgba(255,255,255,.12);
+  --text:#eef7ff; --muted:#9bb0c6; --cyan:#00e5ff; --green:#00e676; --red:#ff5c7a; --yellow:#ffd54f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,sans-serif;color:var(--text);background:radial-gradient(circle at top right,var(--bg2),var(--bg) 60%)}
+canvas#bg{position:fixed;inset:0;z-index:-1}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;
+background:rgba(8,17,31,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.logo{font-family:Orbitron,sans-serif;font-size:28px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--green));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+button{cursor:pointer}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--green));color:#001018}
+.btn.secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--border)}
+.container{width:min(1450px,calc(100% - 24px));margin:20px auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px;backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+h1{margin:0 0 10px;font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.05;font-family:Orbitron,sans-serif}
+.gradient{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--muted);line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+.kpi .label{color:var(--muted);font-size:.9rem}.kpi .value{font-size:2rem;font-weight:800}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.sidebar .nav-btn{width:100%;margin-bottom:10px;text-align:left}
+.section{display:none}.section.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+input,select,textarea{width:100%;padding:10px 12px;margin-top:6px;background:rgba(255,255,255,.06);border:1px solid var(--border);
+border-radius:10px;color:var(--text)}
+label{display:block;margin-top:10px;color:var(--muted);font-size:.92rem}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+th{color:var(--muted);font-weight:600}
+.total{font-size:1.5rem;font-weight:800;margin:14px 0}
+canvas.chart{width:100%;height:320px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(0,230,118,.12);color:var(--green);font-size:.85rem}
+.right{text-align:right}
+@media(max-width:1000px){.hero,.layout,.grid2,.kpis{grid-template-columns:1fr}}
+@media print{
+  header,.sidebar,.top-actions,.no-print,#bg{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:1px solid #ddd;box-shadow:none;background:#fff}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div id="loginOverlay" style="position:fixed;inset:0;background:rgba(2,6,23,.92);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;z-index:9999;">
+  <div class="card" style="width:min(420px, calc(100% - 24px)); animation: fadeIn .6s ease;">
+    <div class="logo" style="margin-bottom:12px;">Namma Kada Billing</div>
+    <p class="sub" style="margin-bottom:16px;">Create your shop account to securely access your billing data on this browser.</p>
+    <label>Shop Name</label>
+    <input id="authShopName" placeholder="e.g. Sri Murugan Stores">
+    <label>Owner Password</label>
+    <input id="authPassword" type="password" placeholder="Enter a secure password">
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <button class="btn" style="flex:1" onclick="handleAuth()">Continue</button>
+    </div>
+    <p class="sub" style="margin-top:12px;font-size:.9rem;">Your data remains private and is stored locally in this browser.</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo">Namma Kada Billing</div>
+  <div class="top-actions">
+    
+    <button class="btn secondary" onclick="exportData()">Export Backup</button>
+    <button class="btn secondary" onclick="importData()">Import Backup</button>
+    <button class="btn" onclick="window.print()">Print Current Page</button>
+    <input type="file" id="importFile" hidden>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <div class="card">
+      <span class="badge">Offline-First Retail Billing Software</span>
+      <h1>Smart <span class="gradient">Billing & Inventory</span></h1>
+      <p class="sub">Designed for retail stores to manage products, customers, invoices, stock, and business analytics. All data is saved permanently in your browser until you export it or clear browser data.</p>
+    </div>
+    <div class="card">
+      <h3>Business Summary</h3>
+      <p class="sub">Use this application to create invoices, maintain stock, and track sales performance without installing a server or database.</p>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="label">Total Products</div><div class="value" id="kpiProducts">0</div></div>
+    <div class="card kpi"><div class="label">Customers</div><div class="value" id="kpiCustomers">0</div></div>
+    <div class="card kpi"><div class="label">Invoices</div><div class="value" id="kpiInvoices">0</div></div>
+    <div class="card kpi"><div class="label">Total Revenue</div><div class="value" id="kpiRevenue">₹0</div></div>
+  </section>
+
+  <div class="layout">
+    <aside class="card sidebar">
+      <button class="btn secondary nav-btn" onclick="showSection('dashboard')">Dashboard</button>
+      <button class="btn secondary nav-btn" onclick="showSection('products')">Products</button>
+      <button class="btn secondary nav-btn" onclick="showSection('customers')">Customers</button>
+      <button class="btn secondary nav-btn" onclick="showSection('billing')">Billing</button>
+      <button class="btn secondary nav-btn" onclick="showSection('invoices')">Invoices</button>
+      <button class="btn secondary nav-btn" onclick="showSection('settings')">Settings</button>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="section active">
+        <div class="card">
+          <h2>Monthly Revenue</h2>
+          <canvas id="salesChart" class="chart" width="1000" height="320"></canvas>
+        </div>
+      </section>
+
+      <section id="products" class="section">
+        <div class="grid2">
+          <div class="card">
+            <h2>Add Product</h2>
+            <label>Product Name</label><input id="pName">
+            <label>Selling Price</label><input id="pPrice" type="number" min="0" step="0.01">
+            <label>Stock Quantity</label><input id="pStock" type="number" min="0">
+            <label>Category</label><input id="pCategory">
+            <p><button class="btn" style="margin-top:14px" onclick="addProduct()">Save Product</button></p>
+          </div>
+          <div class="card">
+            <h2>Product List</h2>
+            <table><thead><tr><th>Name</th><th>Price</th><th>Stock</th></tr></thead><tbody id="productsTable"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="customers" class="section">
+        <div class="grid2">
+          <div class="card">
+            <h2>Add Customer</h2>
+            <label>Customer Name</label><input id="cName">
+            <label>Phone Number</label><input id="cPhone">
+            <p><button class="btn" style="margin-top:14px" onclick="addCustomer()">Save Customer</button></p>
+          </div>
+          <div class="card">
+            <h2>Customer List</h2>
+            <table><thead><tr><th>Name</th><th>Phone</th></tr></thead><tbody id="customersTable"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="billing" class="section">
+        <div class="grid2">
+          <div class="card">
+            <h2>Create Invoice</h2>
+            <label>Select Customer</label><select id="invoiceCustomer"></select>
+            <label>Select Product</label><select id="invoiceProduct"></select>
+            <label>Quantity</label><input id="invoiceQty" type="number" min="1" value="1">
+            <p><button class="btn" style="margin-top:14px" onclick="addToCart()">Add to Invoice</button></p>
+          </div>
+          <div class="card">
+            <h2>Invoice Items</h2>
+            <table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody id="cartTable"></tbody></table>
+            <div class="total">Grand Total: <span id="grandTotal">₹0</span></div>
+            <button class="btn" onclick="saveInvoice()">Save Invoice</button>
+            <button class="btn secondary" onclick="clearCart()">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="invoices" class="section">
+        <div class="card">
+          <h2>Invoice History</h2>
+          <table><thead><tr><th>Invoice No.</th><th>Customer</th><th>Total</th><th>Date</th></tr></thead><tbody id="invoicesTable"></tbody></table>
+        </div>
+      </section>
+
+      <section id="settings" class="section">
+        <div class="card">
+          <h2>Data Management</h2>
+          <p class="sub">Your data is stored in your browser. Use export regularly to create backups.</p>
+          <p>
+            <button class="btn secondary" onclick="if(confirm('Delete all data?')){localStorage.removeItem(DB_KEY); location.reload();}">
+              Clear All Data
+            </button>
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'bizflow_erp_pro_v1';
+
+(function removeOldSampleData(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    const sampleProducts = ['Rice 25kg', 'Cooking Oil 1L', 'Sugar 1kg'];
+    const looksLikeSample =
+      Array.isArray(parsed.products) &&
+      parsed.products.length <= 3 &&
+      parsed.products.every(p => sampleProducts.includes(p.name));
+    if(looksLikeSample){
+      localStorage.removeItem(DB_KEY);
+    }
+  } catch(e){}
+})();
+
+
+const AUTH_KEY = 'namma_kada_auth_v1';
+
+function showLogin(){
+  const overlay = document.getElementById('loginOverlay');
+  const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  if(auth){
+    document.getElementById('authShopName').value = auth.shopName || '';
+    overlay.style.display = 'flex';
+  } else {
+    overlay.style.display = 'flex';
+  }
+}
+
+function handleAuth(){
+  const shopName = document.getElementById('authShopName').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if(!shopName || !password){
+    alert('Please enter shop name and password.');
+    return;
+  }
+  const existing = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  const encoded = btoa(password);
+
+  if(!existing){
+    localStorage.setItem(AUTH_KEY, JSON.stringify({shopName, password: encoded}));
+    document.title = shopName + ' - Namma Kada Billing';
+    document.querySelector('.logo').textContent = shopName;
+    document.getElementById('loginOverlay').style.display = 'none';
+    return;
+  }
+
+  if(existing.password !== encoded){
+    alert('Incorrect password.');
+    return;
+  }
+
+  document.title = existing.shopName + ' - Namma Kada Billing';
+  document.querySelector('.logo').textContent = existing.shopName;
+  document.getElementById('loginOverlay').style.display = 'none';
+}
+
+let db = {products:[], customers:[], invoices:[]};
+let cart = [];
+
+function money(v){ return '₹' + Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2}); }
+
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); updateUI(); }
+function load(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(raw){
+    try {
+      db = JSON.parse(raw);
+    } catch(e) {
+      db = {products:[], customers:[], invoices:[]};
+    }
+  } else {
+    db = {products:[], customers:[], invoices:[]};
+  }
+  updateUI();
+}
+
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function addProduct(){
+  const name = pName.value.trim();
+  const price = parseFloat(pPrice.value);
+  const stock = parseInt(pStock.value || '0');
+  const category = pCategory.value.trim();
+  if(!name || isNaN(price)) return alert('Enter product name and price.');
+  db.products.push({id:Date.now(), name, price, stock, category});
+  pName.value = pPrice.value = pStock.value = pCategory.value = '';
+  save();
+}
+
+function addCustomer(){
+  const name = cName.value.trim();
+  const phone = cPhone.value.trim();
+  if(!name) return alert('Enter customer name.');
+  db.customers.push({id:Date.now(), name, phone});
+  cName.value = cPhone.value = '';
+  save();
+}
+
+function addToCart(){
+  const productId = Number(invoiceProduct.value);
+  const qty = Number(invoiceQty.value);
+  const product = db.products.find(p => p.id === productId);
+  if(!product) return alert('Select a product.');
+  if(qty <= 0) return alert('Quantity must be at least 1.');
+  if(product.stock < qty) return alert('Insufficient stock.');
+  cart.push({productId, name:product.name, qty, price:product.price, total:qty*product.price});
+  renderCart();
+}
+
+function renderCart(){
+  cartTable.innerHTML = cart.map(item =>
+    `<tr><td>${item.name}</td><td>${item.qty}</td><td>${money(item.total)}</td></tr>`
+  ).join('');
+  grandTotal.textContent = money(cart.reduce((sum, item) => sum + item.total, 0));
+}
+
+function clearCart(){ cart = []; renderCart(); }
+
+function saveInvoice(){
+  if(!cart.length) return alert('No items in the invoice.');
+  const customerId = Number(invoiceCustomer.value);
+  const customer = db.customers.find(c => c.id === customerId);
+  const total = cart.reduce((sum, item) => sum + item.total, 0);
+
+  // reduce stock
+  cart.forEach(item => {
+    const product = db.products.find(p => p.id === item.productId);
+    if(product) product.stock -= item.qty;
+  });
+
+  db.invoices.unshift({
+    id: 'INV-' + Date.now(),
+    customer: customer ? customer.name : 'Walk-in Customer',
+    items: [...cart],
+    total,
+    date: new Date().toLocaleString()
+  });
+
+  cart = [];
+  renderCart();
+  save();
+  showSection('invoices');
+}
+
+function updateUI(){
+  productsTable.innerHTML = db.products.map(p =>
+    `<tr><td>${p.name}</td><td>${money(p.price)}</td><td>${p.stock}</td></tr>`
+  ).join('');
+
+  customersTable.innerHTML = db.customers.map(c =>
+    `<tr><td>${c.name}</td><td>${c.phone || ''}</td></tr>`
+  ).join('');
+
+  invoicesTable.innerHTML = db.invoices.map(inv =>
+    `<tr><td>${inv.id}</td><td>${inv.customer}</td><td>${money(inv.total)}</td><td>${inv.date}</td></tr>`
+  ).join('');
+
+  invoiceProduct.innerHTML = db.products.map(p =>
+    `<option value="${p.id}">${p.name} (${money(p.price)}) - Stock: ${p.stock}</option>`
+  ).join('');
+
+  invoiceCustomer.innerHTML =
+    `<option value="">Walk-in Customer</option>` +
+    db.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  kpiProducts.textContent = db.products.length;
+  kpiCustomers.textContent = db.customers.length;
+  kpiInvoices.textContent = db.invoices.length;
+  kpiRevenue.textContent = money(db.invoices.reduce((sum, inv) => sum + inv.total, 0));
+
+  drawRevenueChart();
+}
+
+function drawRevenueChart(){
+  const canvas = document.getElementById('salesChart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const monthly = Array(12).fill(0);
+  db.invoices.forEach(inv => {
+    const d = new Date(inv.date);
+    if(!isNaN(d)) monthly[d.getMonth()] += inv.total;
+  });
+
+  const max = Math.max(...monthly, 1);
+  const barWidth = 50;
+  const gap = 25;
+  const baseY = 280;
+
+  monthly.forEach((value, i) => {
+    const height = (value / max) * 220;
+    const x = 40 + i * (barWidth + gap);
+    const y = baseY - height;
+
+    ctx.fillStyle = 'rgba(0,229,255,0.8)';
+    ctx.fillRect(x, y, barWidth, height);
+
+    ctx.fillStyle = '#9bb0c6';
+    ctx.font = '12px Inter';
+    ctx.fillText(['J','F','M','A','M','J','J','A','S','O','N','D'][i], x + 18, 300);
+  });
+}
+
+
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bizflow-backup.json';
+  a.click();
+}
+
+function importData(){
+  importFile.click();
+}
+
+importFile.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    db = JSON.parse(reader.result);
+    save();
+    alert('Backup imported successfully.');
+  };
+  reader.readAsText(file);
+});
+
+// animated background
+const bg = document.getElementById('bg'), ctxBg = bg.getContext('2d');
+let dots = [];
+function resizeBg(){ bg.width = innerWidth; bg.height = innerHeight; }
+function initBg(){
+  dots = Array.from({length:70}, () => ({
+    x: Math.random()*bg.width, y: Math.random()*bg.height,
+    vx: (Math.random()-.5)*0.4, vy: (Math.random()-.5)*0.4, r: Math.random()*2+1
+  }));
+}
+function animateBg(){
+  ctxBg.clearRect(0,0,bg.width,bg.height);
+  dots.forEach(d => {
+    d.x += d.vx; d.y += d.vy;
+    if(d.x<0 || d.x>bg.width) d.vx *= -1;
+    if(d.y<0 || d.y>bg.height) d.vy *= -1;
+    ctxBg.beginPath();
+    ctxBg.arc(d.x, d.y, d.r, 0, Math.PI*2);
+    ctxBg.fillStyle = 'rgba(0,229,255,.7)';
+    ctxBg.fill();
+  });
+  requestAnimationFrame(animateBg);
+}
+window.addEventListener('resize', () => { resizeBg(); initBg(); });
+
+resizeBg(); initBg(); animateBg(); load(); showLogin();
+</script>
+</body>
+</html>
