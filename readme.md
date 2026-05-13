@@ -4,6 +4,8 @@ Namma Kada Billing is a modern, offline-first billing and inventory management a
 
 The application is built entirely using HTML, CSS, and JavaScript and runs directly in the browser without requiring a backend server or database. All business data is stored locally on the shop owner's device, making the software simple to deploy, easy to use, and highly portable.
 
+Deployed Link: https://fftopper.github.io/Namma-Kada-Inventory-and-Billing-Software/
+
 ---
 
 ## Overview
